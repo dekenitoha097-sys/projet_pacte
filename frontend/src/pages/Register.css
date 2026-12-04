@@ -1,0 +1,385 @@
+.register-body {
+  width: 100%;
+  max-width: 580px;
+  margin: auto;
+  padding: 16px 0;
+}
+
+.register-body-narrow {
+  max-width: 460px;
+}
+
+.register-center {
+  text-align: center;
+}
+
+.auth-left-tagline {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-sidebar);
+  max-width: 240px;
+}
+
+.input-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- Étape 2 : Code OTP ---------- */
+.otp-mail-box {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-warm);
+  border: 1px solid var(--border);
+  color: var(--espresso);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+}
+
+.otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px 0 22px 0;
+}
+
+.otp-digit {
+  width: 52px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background-color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--espresso);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.otp-digit:focus {
+  border-color: var(--cuivre);
+  box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.15);
+}
+
+.otp-resend {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.otp-link-btn {
+  background: none;
+  border: none;
+  color: var(--espresso);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.otp-link-btn:hover {
+  color: var(--cuivre);
+}
+
+.otp-change-email {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Étape 3 : Carte & Coordonnées ---------- */
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.segmented-toggle {
+  display: inline-flex;
+  background-color: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  margin: 0 auto 16px auto;
+}
+
+.segmented-toggle-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.segmented-btn.active {
+  background-color: var(--surface);
+  color: var(--espresso);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.onboarding-map {
+  position: relative;
+  width: 100%;
+  height: 225px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: #e4e0d8;
+  margin-bottom: 14px;
+  cursor: crosshair;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-map-empty {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding-top: 20px;
+}
+
+.map-search-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  width: 245px;
+  box-shadow: var(--shadow-card);
+}
+
+.map-search-bar input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--espresso);
+  width: 100%;
+}
+
+.map-top-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.map-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--espresso);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+
+.map-clear-btn:hover {
+  background-color: var(--surface);
+}
+
+.map-zoom-stack {
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.map-zoom-stack button {
+  width: 30px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--espresso);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.map-zoom-stack button:first-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.map-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.map-metric-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.map-metric-value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--espresso);
+}
+
+.manual-coords-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* ---------- Étape 4 : Culture & Sol ---------- */
+.parcel-recap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-warm);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--espresso);
+  margin: 0 auto 22px auto;
+}
+
+.soil-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.soil-card {
+  position: relative;
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.soil-card:hover {
+  border-color: #c5bbb0;
+}
+
+.soil-card.selected {
+  border-color: var(--cuivre);
+  background-color: var(--cuivre-light);
+}
+
+.soil-card-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: var(--cuivre);
+  border: 2px solid var(--off-white);
+}
+
+.soil-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--espresso);
+  margin-bottom: 2px;
+}
+
+.soil-card-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.add-another-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.add-another-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--espresso);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-another-btn:hover {
+  color: var(--cuivre);
+}
+
+.added-badge {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--petrole-light);
+  color: var(--petrole);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .two-col-grid,
+  .manual-coords-card,
+  .soil-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

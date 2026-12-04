@@ -1,0 +1,287 @@
+.landing-page {
+  min-height: 100vh;
+  background-color: var(--off-white);
+  background-image: radial-gradient(
+      circle at 82% 24%,
+      rgba(184, 93, 59, 0.06) 0%,
+      transparent 42%
+    ),
+    repeating-radial-gradient(
+      circle at 85% 22%,
+      transparent 0,
+      transparent 34px,
+      rgba(30, 27, 24, 0.03) 35px,
+      transparent 36px
+    );
+  color: var(--espresso);
+}
+
+.landing-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---------- Navbar ---------- */
+.landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+  gap: 24px;
+}
+
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.landing-nav-links a:hover {
+  color: var(--espresso);
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.landing-login-link {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--espresso);
+}
+
+.landing-login-link:hover {
+  color: var(--cuivre);
+}
+
+/* ---------- Hero ---------- */
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 56px;
+  padding: 40px 0 64px 0;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(184, 93, 59, 0.45);
+  background-color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--espresso);
+  margin-bottom: 22px;
+}
+
+.hero-eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cuivre);
+}
+
+.hero-title {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--espresso);
+  margin-bottom: 20px;
+}
+
+.hero-subtitle {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 500px;
+  margin-bottom: 32px;
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-cta-row .btn {
+  padding: 13px 22px;
+  font-size: 15px;
+}
+
+/* ---------- Visuel carte + badges flottants ---------- */
+.hero-visual {
+  position: relative;
+  padding: 18px 0 24px 18px;
+}
+
+.hero-map-frame {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  aspect-ratio: 16 / 11;
+  background-color: #7d674f;
+}
+
+.hero-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.floating-moisture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  width: 215px;
+  box-shadow: var(--shadow-float);
+  z-index: 2;
+}
+
+.floating-moisture-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--espresso);
+  margin-bottom: 10px;
+}
+
+.moisture-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-warm);
+  overflow: hidden;
+}
+
+.moisture-fill {
+  width: 34%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--petrole);
+}
+
+.floating-coords {
+  position: absolute;
+  top: 32px;
+  right: 16px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--espresso);
+  box-shadow: var(--shadow-card);
+  z-index: 2;
+}
+
+.floating-reco {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-float);
+  z-index: 2;
+}
+
+.floating-reco-bar {
+  width: 4px;
+  height: 24px;
+  border-radius: 4px;
+  background-color: var(--cuivre);
+}
+
+.floating-reco-text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--espresso);
+}
+
+/* ---------- 3 Cartes fonctionnalités ---------- */
+.features-section {
+  padding-bottom: 56px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.feature-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.feature-icon-box {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-warm);
+  color: var(--cuivre);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--espresso);
+  margin-bottom: 6px;
+}
+
+.feature-card p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .landing-nav-links {
+    display: none;
+  }
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-title {
+    font-size: 36px;
+  }
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+}

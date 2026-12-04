@@ -1,0 +1,363 @@
+.dashboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Ligne 1 : 3 KPI ---------- */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.kpi-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 122px;
+}
+
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpi-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--espresso);
+}
+
+.kpi-alert-icon {
+  color: var(--cuivre);
+  display: flex;
+  align-items: center;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  line-height: 1.15;
+  margin-top: 8px;
+}
+
+.kpi-value-text {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  line-height: 1.2;
+  margin-top: 8px;
+}
+
+.kpi-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-warm);
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.kpi-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--petrole);
+  transition: width 0.3s ease;
+}
+
+/* ---------- Ligne 2 : Carte + Courbe humidité ---------- */
+.dashboard-middle-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.dashboard-map-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid #c9967a;
+  box-shadow: var(--shadow-card);
+  min-height: 255px;
+  background-color: #e4e0d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-empty-slot {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.dashboard-map-coords {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--espresso);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-map-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background-color: rgba(30, 27, 24, 0.78);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+}
+
+.humidity-chart-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.section-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--espresso);
+  margin-bottom: 14px;
+}
+
+.mini-chart-wrap {
+  width: 100%;
+  height: 185px;
+  display: flex;
+  align-items: center;
+}
+
+.mini-chart-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Ligne 3 : État des parcelles + Recommandation ---------- */
+.dashboard-bottom-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.parcel-status-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.parcel-status-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-status-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.parcel-row-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--espresso);
+  cursor: pointer;
+}
+
+.parcel-row-name:hover {
+  color: var(--cuivre);
+}
+
+.parcel-row-badge-cell {
+  display: flex;
+  align-items: center;
+}
+
+.badge-clickable {
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.badge-clickable:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.parcel-row-action-cell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.parcel-row-action-cell .btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* ---------- Carte Recommandation ---------- */
+.reco-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.reco-body {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin: 4px 0 18px 0;
+}
+
+.reco-bar {
+  width: 5px;
+  border-radius: 4px;
+  background-color: var(--cuivre);
+  flex-shrink: 0;
+}
+
+.reco-bar-ok {
+  background-color: var(--petrole);
+}
+
+.reco-text {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--espresso);
+}
+
+.reco-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ---------- Modale Alerte Canicule (G7) ---------- */
+.alert-modal-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.alert-modal-parcel {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.alert-modal-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  margin-bottom: 12px;
+}
+
+.alert-modal-desc {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--espresso);
+  margin-bottom: 22px;
+}
+
+.alert-modal-list-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--espresso);
+  margin-bottom: 12px;
+}
+
+.alert-modal-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.alert-modal-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--espresso);
+}
+
+.alert-bullet-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--cuivre);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+.alert-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.watering-summary-box {
+  background-color: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.watering-tip {
+  background-color: var(--cuivre-light);
+  border-left: 3px solid var(--cuivre);
+  padding: 10px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  color: var(--espresso);
+  margin-top: 4px;
+}
+
+@media (max-width: 1024px) {
+  .kpi-row,
+  .dashboard-middle-row,
+  .dashboard-bottom-row {
+    grid-template-columns: 1fr;
+  }
+}

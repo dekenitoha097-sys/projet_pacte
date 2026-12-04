@@ -1,0 +1,265 @@
+.auth-shell {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  min-height: 100vh;
+}
+
+/* ---------- Colonne gauche sombre (topo) ---------- */
+.auth-left {
+  padding: 36px 40px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-left-quote {
+  max-width: 390px;
+}
+
+.auth-left-quote h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.auth-left-quote p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-sidebar);
+}
+
+.auth-left-footer {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-sidebar);
+  text-transform: uppercase;
+}
+
+/* ---------- Colonne droite claire ---------- */
+.auth-right {
+  background-color: var(--off-white);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 48px 36px 48px;
+}
+
+.auth-top-link {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.auth-top-link a {
+  color: var(--espresso);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-form-container {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  padding: 24px 0;
+}
+
+.auth-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--cuivre);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.auth-title {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.forgot-link {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.forgot-link:hover {
+  color: var(--cuivre);
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper .input-field {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.password-toggle:hover {
+  color: var(--espresso);
+}
+
+.auth-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--espresso);
+  cursor: pointer;
+  margin: 2px 0 8px 0;
+}
+
+.auth-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--espresso);
+  cursor: pointer;
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 13px 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Stepper vertical (pour l'inscription 4 étapes) ---------- */
+.stepper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: auto 0;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 34px;
+}
+
+.stepper-item:last-child {
+  padding-bottom: 0;
+}
+
+.stepper-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: 4px;
+  width: 1.5px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.stepper-item.done:not(:last-child)::after {
+  background-color: rgba(184, 93, 59, 0.65);
+}
+
+.stepper-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-sidebar);
+  border: 1.5px solid transparent;
+}
+
+.stepper-item.active .stepper-dot {
+  background-color: var(--cuivre);
+  color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(184, 93, 59, 0.25);
+}
+
+.stepper-item.done .stepper-dot {
+  background-color: #7c5c46;
+  color: #ffffff;
+}
+
+.stepper-label {
+  font-size: 15px;
+  color: var(--text-sidebar);
+  padding-top: 2px;
+}
+
+.stepper-item.active .stepper-label {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.stepper-item.done .stepper-label {
+  color: #b7afa6;
+}
+
+.auth-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+  .auth-left {
+    display: none;
+  }
+  .auth-right {
+    padding: 24px;
+  }
+}
