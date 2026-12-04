@@ -1,120 +1,180 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Eye,
-  EyeOff,
-  Mail,
-  MapPin,
-  Minus,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-} from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Mail } from "lucide-react";
 import SillonLogo from "../components/SillonLogo";
-import { CROP_STAGES_BY_TYPE, CURRENT_USER } from "../data/mockData";
 import "./Auth.css";
 import "./Register.css";
 
-const STEPS = [
-  { id: 1, label: "01 — Création du compte" },
-  { id: 2, label: "02 — Vérification email" },
-  { id: 3, label: "03 — Exploitation & Carte" },
-  { id: 4, label: "04 — Culture & Sol" },
-];
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-const SOIL_TYPES = [
-  { id: "Argileux", subtitle: "Forte rétention" },
-  { id: "Limoneux", subtitle: "Équilibré" },
-  { id: "Sableux", subtitle: "Drainage rapide" },
-  { id: "Calcaire", subtitle: "Sol filtrant" },
-];
+async function readResponse(response) {
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = result.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((item) => item.msg).join(" ")
+      : detail;
+    throw new Error(
+      typeof message === "string"
+        ? message
+        : "La demande a échoué. Vérifiez les informations et réessayez.",
+    );
+  }
+  return result;
+}
 
 export default function Register() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-
-  // Étape 1 : Compte
-  const [fullName, setFullName] = useState(CURRENT_USER.fullName);
-  const [email, setEmail] = useState(CURRENT_USER.email);
-  const [password, setPassword] = useState("sillon2026!!");
-  const [confirmPassword, setConfirmPassword] = useState("sillon2026!!");
-  const [showPass, setShowPass] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-
-  // Étape 2 : OTP
-  const [otp, setOtp] = useState(["4", "8", "2", "9", "1", "6"]);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [resendIn, setResendIn] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const otpRefs = useRef([]);
 
-  // Étape 3 : Exploitation & Carte
-  const [exploitation, setExploitation] = useState(CURRENT_USER.exploitation);
-  const [parcelName, setParcelName] = useState("Champ A");
-  const [mapMode, setMapMode] = useState("draw"); // "draw" | "manual"
-  const [searchZone, setSearchZone] = useState("");
-  const [hasPolygon, setHasPolygon] = useState(true);
-  const [lat, setLat] = useState("33.8935");
-  const [lon, setLon] = useState("5.5473");
-  const [surface, setSurface] = useState("14,8");
+  useEffect(() => {
+    if (resendIn <= 0) return undefined;
+    const timer = window.setTimeout(() => setResendIn((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendIn]);
 
-  // Étape 4 : Culture & Sol
-  const cropNames = Object.keys(CROP_STAGES_BY_TYPE);
-  const [crop, setCrop] = useState("Blé tendre");
-  const [stage, setStage] = useState(CROP_STAGES_BY_TYPE["Blé tendre"][1]);
-  const [soil, setSoil] = useState("Limoneux");
-  const [savedParcelsCount, setSavedParcelsCount] = useState(0);
+  const register = async () => {
+    const response = await fetch(`${API_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nom_complet: fullName.trim(),
+        email: email.trim(),
+        mot_de_passe: password,
+      }),
+    });
+    await readResponse(response);
+    setOtp(["", "", "", "", "", ""]);
+    setResendIn(60);
+    setError("");
+    setStep(2);
+    otpRefs.current[0]?.focus();
+  };
 
-  const handleOtpChange = (index, value) => {
-    const clean = value.replace(/\D/g, "").slice(-1);
-    const next = [...otp];
-    next[index] = clean;
-    setOtp(next);
-    if (clean && index < 5) {
-      otpRefs.current[index + 1]?.focus();
+  const handleRegister = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (password !== confirmPassword) {
+      setError("Les mots de passe ne correspondent pas.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await register();
+    } catch (requestError) {
+      setError(
+        requestError instanceof TypeError
+          ? "Impossible de joindre le serveur. Vérifiez que le backend est démarré."
+          : requestError.message,
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleOtpKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
+  const handleVerify = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/verify-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: otp.join("") }),
+      });
+      await readResponse(response);
+      navigate("/login", {
+        replace: true,
+        state: {
+          email: email.trim(),
+          registrationMessage:
+            "Adresse e-mail vérifiée. Votre compte est créé, vous pouvez vous connecter.",
+        },
+      });
+    } catch (requestError) {
+      setError(
+        requestError instanceof TypeError
+          ? "Impossible de joindre le serveur. Vérifiez que le backend est démarré."
+          : requestError.message,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError("");
+    setIsSubmitting(true);
+    try {
+      await register();
+    } catch (requestError) {
+      setError(
+        requestError instanceof TypeError
+          ? "Impossible de joindre le serveur. Vérifiez que le backend est démarré."
+          : requestError.message,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleOtpChange = (index, value) => {
+    const digits = value.replace(/\D/g, "").slice(0, 6);
+    if (digits.length > 1) {
+      const next = [...otp];
+      digits.split("").forEach((digit, offset) => {
+        if (index + offset < next.length) next[index + offset] = digit;
+      });
+      setOtp(next);
+      otpRefs.current[Math.min(index + digits.length, 5)]?.focus();
+      return;
+    }
+
+    const next = [...otp];
+    next[index] = digits;
+    setOtp(next);
+    if (digits && index < 5) otpRefs.current[index + 1]?.focus();
+  };
+
+  const handleOtpKeyDown = (index, event) => {
+    if (event.key === "Backspace" && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
     }
   };
 
-  const handleCropChange = (newCrop) => {
-    setCrop(newCrop);
-    setStage(CROP_STAGES_BY_TYPE[newCrop][0]);
-  };
-
-  const handleAddAnotherParcel = () => {
-    setSavedParcelsCount((c) => c + 1);
-    setParcelName(`Champ ${String.fromCharCode(66 + savedParcelsCount)}`);
-    setStep(3);
-  };
-
-  const goNext = () => {
-    if (step < 4) {
-      setStep((s) => s + 1);
-    } else {
-      navigate("/dashboard");
-    }
-  };
-
-  const goPrev = () => {
-    if (step > 1) setStep((s) => s - 1);
+  const handleOtpPaste = (event) => {
+    const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!digits) return;
+    event.preventDefault();
+    setOtp([...digits, ...Array(6 - digits.length).fill("")]);
+    otpRefs.current[Math.min(digits.length, 5)]?.focus();
   };
 
   return (
     <div className="auth-shell">
-      {/* Colonne gauche sombre avec Stepper */}
       <aside className="auth-left topo-bg">
         <Link to="/">
           <SillonLogo variant="dark" size={34} />
         </Link>
 
         <div className="stepper-list">
-          {STEPS.map((item) => {
+          {[
+            { id: 1, label: "01 — Création du compte" },
+            { id: 2, label: "02 — Vérification email" },
+          ].map((item) => {
             const isDone = item.id < step;
             const isActive = item.id === step;
             return (
@@ -138,432 +198,218 @@ export default function Register() {
         </p>
       </aside>
 
-      {/* Colonne droite dynamique selon l'étape */}
       <main className="auth-right">
         <div className="auth-top-link">
           <span>Déjà un compte ?</span>
           <Link to="/login">Se connecter</Link>
         </div>
 
-        {/* ÉTAPE 1 : CRÉATION DU COMPTE */}
-        {step === 1 && (
-          <div className="register-body register-body-narrow">
-            <div className="auth-eyebrow">ÉTAPE 01 / 04</div>
-            <h1 className="auth-title">Créer votre compte</h1>
-            <p className="auth-subtitle">
-              Renseignez vos informations pour accéder à votre espace agriculteur.
-            </p>
-
-            <div className="auth-form">
-              <div className="input-group">
-                <label className="input-label">Nom complet</label>
-                <input
-                  type="text"
-                  className="input-field"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Adresse email</label>
-                <input
-                  type="email"
-                  className="input-field"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Mot de passe</label>
-                <div className="password-wrapper">
-                  <input
-                    type={showPass ? "text" : "password"}
-                    className="input-field"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPass((p) => !p)}
-                  >
-                    {showPass ? <Eye size={18} /> : <EyeOff size={18} />}
-                  </button>
-                </div>
-                <span className="input-hint">8 caractères minimum</span>
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Confirmer le mot de passe</label>
-                <div className="password-wrapper">
-                  <input
-                    type={showConfirm ? "text" : "password"}
-                    className="input-field"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowConfirm((p) => !p)}
-                  >
-                    {showConfirm ? <Eye size={18} /> : <EyeOff size={18} />}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ÉTAPE 2 : VÉRIFICATION EMAIL */}
-        {step === 2 && (
-          <div className="register-body register-body-narrow register-center">
-            <div className="otp-mail-box">
-              <Mail size={24} />
-            </div>
-
-            <div className="auth-eyebrow">ÉTAPE 02 / 04</div>
-            <h1 className="auth-title">Vérifiez votre adresse email</h1>
-            <p className="auth-subtitle" style={{ marginBottom: "8px" }}>
-              Saisissez le code à 6 chiffres envoyé à
-              <br />
-              <strong style={{ color: "var(--espresso)" }}>{email}</strong>
-            </p>
-
-            <div className="otp-inputs">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(el) => (otpRefs.current[index] = el)}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  className="otp-digit"
-                  value={digit}
-                  onChange={(e) => handleOtpChange(index, e.target.value)}
-                  onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                />
-              ))}
-            </div>
-
-            <p className="otp-resend">
-              Vous n’avez pas reçu le code ?{" "}
-              <button
-                type="button"
-                className="otp-link-btn"
-                onClick={() => setOtp(["4", "8", "2", "9", "1", "6"])}
-              >
-                Renvoyer le code
-              </button>{" "}
-              <span className="mono">(00:42)</span>
-            </p>
-
-            <button
-              type="button"
-              className="otp-change-email"
-              onClick={() => setStep(1)}
-            >
-              Modifier l’adresse email
-            </button>
-          </div>
-        )}
-
-        {/* ÉTAPE 3 : EXPLOITATION & CARTE */}
-        {step === 3 && (
-          <div className="register-body">
-            <div className="register-center">
-              <div className="auth-eyebrow">ÉTAPE 03 / 04</div>
-              <h1 className="auth-title" style={{ fontSize: "30px" }}>
-                Localisez votre première parcelle
-              </h1>
-              <p className="auth-subtitle" style={{ marginBottom: "18px" }}>
-                Nommez votre exploitation puis délimitez votre champ sur la carte
-                ou saisissez ses coordonnées.
+        <div className="auth-form-container">
+          {step === 1 ? (
+            <>
+              <div className="auth-eyebrow">ÉTAPE 01 / 02</div>
+              <h1 className="auth-title">Créer votre compte</h1>
+              <p className="auth-subtitle">
+                Un code de vérification sera envoyé à votre adresse e-mail.
               </p>
-            </div>
 
-            <div className="two-col-grid">
-              <div className="input-group">
-                <label className="input-label">Nom de l’exploitation</label>
-                <input
-                  type="text"
-                  className="input-field"
-                  value={exploitation}
-                  onChange={(e) => setExploitation(e.target.value)}
-                />
-              </div>
-              <div className="input-group">
-                <label className="input-label">Nom de la parcelle</label>
-                <input
-                  type="text"
-                  className="input-field"
-                  value={parcelName}
-                  onChange={(e) => setParcelName(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="segmented-toggle-wrap">
-              <div className="segmented-toggle">
-                <button
-                  type="button"
-                  className={`segmented-btn ${mapMode === "draw" ? "active" : ""}`}
-                  onClick={() => setMapMode("draw")}
-                >
-                  <Pencil size={15} />
-                  <span>Tracer la parcelle</span>
-                </button>
-                <button
-                  type="button"
-                  className={`segmented-btn ${mapMode === "manual" ? "active" : ""}`}
-                  onClick={() => setMapMode("manual")}
-                >
-                  <MapPin size={15} />
-                  <span>Coordonnées manuelles</span>
-                </button>
-              </div>
-            </div>
-
-            {mapMode === "draw" ? (
-              <div
-                className="onboarding-map"
-                onClick={() => {
-                  if (!hasPolygon) {
-                    setHasPolygon(true);
-                    setSurface("14,8");
-                  }
-                }}
-                title={
-                  hasPolygon
-                    ? "Tracé actif"
-                    : "Cliquez sur la carte pour retracer la parcelle"
-                }
-              >
-                {/* Emplacement réservé pour la carte interactive de tracé (Leaflet) */}
-                <div className="onboarding-map-empty">
-                  <span>
-                    {hasPolygon
-                      ? "Zone carte interactive — tracé actif"
-                      : "Zone carte interactive — cliquez pour délimiter"}
-                  </span>
-                </div>
-
-                <div
-                  className="map-search-bar"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Search size={14} color="var(--text-muted)" />
+              <form className="auth-form" onSubmit={handleRegister}>
+                <div className="input-group">
+                  <label htmlFor="full-name" className="input-label">
+                    Nom complet
+                  </label>
                   <input
+                    id="full-name"
                     type="text"
-                    placeholder="Rechercher une zone (ex. Meknès)..."
-                    value={searchZone}
-                    onChange={(e) => setSearchZone(e.target.value)}
+                    className="input-field"
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                    maxLength={100}
+                    autoComplete="name"
+                    required
                   />
                 </div>
 
-                <div
-                  className="map-top-right"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    className="map-clear-btn"
-                    onClick={() => {
-                      setHasPolygon((prev) => {
-                        const next = !prev;
-                        setSurface(next ? "14,8" : "0,0");
-                        return next;
-                      });
-                    }}
-                  >
-                    <RotateCcw size={13} />
-                    <span>{hasPolygon ? "Effacer le tracé" : "Tracer exemple"}</span>
-                  </button>
-                  <div className="map-zoom-stack">
-                    <button type="button" aria-label="Zoom avant">
-                      <Plus size={14} />
+                <div className="input-group">
+                  <label htmlFor="register-email" className="input-label">
+                    Adresse email
+                  </label>
+                  <input
+                    id="register-email"
+                    type="email"
+                    className="input-field"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    maxLength={150}
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+
+                <div className="input-group">
+                  <label htmlFor="register-password" className="input-label">
+                    Mot de passe
+                  </label>
+                  <div className="password-wrapper">
+                    <input
+                      id="register-password"
+                      type={showPassword ? "text" : "password"}
+                      className="input-field"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={
+                        showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"
+                      }
+                    >
+                      {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                     </button>
-                    <button type="button" aria-label="Zoom arrière">
-                      <Minus size={14} />
+                  </div>
+                  <span className="input-hint">8 caractères minimum</span>
+                </div>
+
+                <div className="input-group">
+                  <label htmlFor="confirm-password" className="input-label">
+                    Confirmer le mot de passe
+                  </label>
+                  <div className="password-wrapper">
+                    <input
+                      id="confirm-password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      className="input-field"
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowConfirmPassword((visible) => !visible)}
+                      aria-label={
+                        showConfirmPassword
+                          ? "Masquer la confirmation du mot de passe"
+                          : "Afficher la confirmation du mot de passe"
+                      }
+                    >
+                      {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                     </button>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="manual-coords-card">
-                <div className="input-group">
-                  <label className="input-label">Latitude (° N)</label>
-                  <input
-                    type="text"
-                    className="input-field mono"
-                    value={lat}
-                    onChange={(e) => setLat(e.target.value)}
-                  />
-                </div>
-                <div className="input-group">
-                  <label className="input-label">Longitude (° W)</label>
-                  <input
-                    type="text"
-                    className="input-field mono"
-                    value={lon}
-                    onChange={(e) => setLon(e.target.value)}
-                  />
-                </div>
-                <div className="input-group">
-                  <label className="input-label">Surface (ha)</label>
-                  <input
-                    type="text"
-                    className="input-field mono"
-                    value={surface}
-                    onChange={(e) => setSurface(e.target.value)}
-                  />
-                </div>
-              </div>
-            )}
 
-            <div className="map-metrics-strip">
-              <div>
-                <div className="map-metric-label">Latitude (Centre)</div>
-                <div className="map-metric-value">{lat}° N</div>
-              </div>
-              <div>
-                <div className="map-metric-label">Longitude (Centre)</div>
-                <div className="map-metric-value">{lon}° W</div>
-              </div>
-              <div>
-                <div className="map-metric-label">Surface calculée</div>
-                <div className="map-metric-value">{surface} ha</div>
-              </div>
-            </div>
-          </div>
-        )}
+                {error && (
+                  <p role="alert" style={{ color: "#b42318", fontSize: "14px" }}>
+                    {error}
+                  </p>
+                )}
 
-        {/* ÉTAPE 4 : CULTURE & NATURE DU SOL */}
-        {step === 4 && (
-          <div className="register-body">
+                <button
+                  type="submit"
+                  className="btn btn-cuivre btn-pill auth-submit"
+                  disabled={isSubmitting}
+                >
+                  <span>{isSubmitting ? "Envoi du code…" : "Continuer"}</span>
+                  {!isSubmitting && <ArrowRight size={17} />}
+                </button>
+              </form>
+            </>
+          ) : (
             <div className="register-center">
-              <div className="auth-eyebrow">ÉTAPE 04 / 04</div>
-              <h1 className="auth-title" style={{ fontSize: "30px" }}>
-                Culture et nature du sol
-              </h1>
-              <p className="auth-subtitle" style={{ marginBottom: "18px" }}>
-                Ces paramètres calibrent les seuils d’alerte et les
-                recommandations d’arrosage.
+              <div className="otp-mail-box">
+                <Mail size={24} />
+              </div>
+              <div className="auth-eyebrow">ÉTAPE 02 / 02</div>
+              <h1 className="auth-title">Vérifiez votre adresse e-mail</h1>
+              <p className="auth-subtitle" style={{ marginBottom: "8px" }}>
+                Saisissez le code à 6 chiffres envoyé à
+                <br />
+                <strong style={{ color: "var(--espresso)" }}>{email}</strong>
+                <br />
+                <span className="input-hint">Le code expire après une minute.</span>
               </p>
 
-              <div className="parcel-recap-pill">
-                <MapPin size={15} color="var(--cuivre)" />
-                <span>
-                  {exploitation} • {parcelName} •{" "}
-                  <strong className="mono">{surface} ha</strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="auth-form">
-              <div className="input-group">
-                <label className="input-label">Type de culture</label>
-                <select
-                  className="input-field"
-                  value={crop}
-                  onChange={(e) => handleCropChange(e.target.value)}
-                >
-                  {cropNames.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
+              <form onSubmit={handleVerify}>
+                <div className="otp-inputs">
+                  {otp.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(element) => {
+                        otpRefs.current[index] = element;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? "one-time-code" : "off"}
+                      maxLength={6}
+                      aria-label={`Chiffre ${index + 1} du code`}
+                      className="otp-digit"
+                      value={digit}
+                      onChange={(event) => handleOtpChange(index, event.target.value)}
+                      onKeyDown={(event) => handleOtpKeyDown(index, event)}
+                      onPaste={handleOtpPaste}
+                    />
                   ))}
-                </select>
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Stade / Âge de la culture</label>
-                <select
-                  className="input-field"
-                  value={stage}
-                  onChange={(e) => setStage(e.target.value)}
-                >
-                  {CROP_STAGES_BY_TYPE[crop].map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <span className="input-hint">
-                  Paliers adaptés automatiquement au cycle de la culture
-                  sélectionnée.
-                </span>
-              </div>
-
-              <div className="input-group">
-                <label className="input-label">Type de sol</label>
-                <div className="soil-grid">
-                  {SOIL_TYPES.map((item) => {
-                    const selected = soil === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`soil-card ${selected ? "selected" : ""}`}
-                        onClick={() => setSoil(item.id)}
-                      >
-                        {selected && <span className="soil-card-dot" />}
-                        <div className="soil-card-title">{item.id}</div>
-                        <div className="soil-card-sub">{item.subtitle}</div>
-                      </button>
-                    );
-                  })}
                 </div>
-              </div>
-            </div>
 
-            {savedParcelsCount > 0 && (
-              <div className="added-badge">
-                {savedParcelsCount} parcelle{savedParcelsCount > 1 ? "s" : ""}{" "}
-                déjà enregistrée{savedParcelsCount > 1 ? "s" : ""} dans cette
-                session.
-              </div>
-            )}
+                {error && (
+                  <p
+                    role="alert"
+                    style={{ color: "#b42318", fontSize: "14px", marginBottom: "16px" }}
+                  >
+                    {error}
+                  </p>
+                )}
 
-            <div className="add-another-row">
+                <button
+                  type="submit"
+                  className="btn btn-cuivre btn-pill auth-submit"
+                  disabled={isSubmitting || otp.join("").length !== 6}
+                >
+                  <span>{isSubmitting ? "Vérification…" : "Vérifier mon adresse"}</span>
+                  {!isSubmitting && <ArrowRight size={17} />}
+                </button>
+              </form>
+
+              <p className="otp-resend" style={{ marginTop: "20px" }}>
+                Vous n’avez pas reçu le code ?{" "}
+                {resendIn > 0 ? (
+                  <span>Renvoyer dans 00:{String(resendIn).padStart(2, "0")}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="otp-link-btn"
+                    onClick={handleResend}
+                    disabled={isSubmitting}
+                  >
+                    Renvoyer le code
+                  </button>
+                )}
+              </p>
+
               <button
                 type="button"
-                className="add-another-btn"
-                onClick={handleAddAnotherParcel}
+                className="otp-change-email"
+                onClick={() => {
+                  setError("");
+                  setStep(1);
+                }}
               >
-                <Plus size={16} />
-                <span>Enregistrer et ajouter une autre parcelle</span>
+                Modifier les informations
               </button>
             </div>
-          </div>
-        )}
-
-        {/* Barre basse Précédent / Suivant */}
-        <div className="auth-bottom-bar">
-          <button
-            type="button"
-            className="btn btn-outline btn-pill"
-            onClick={goPrev}
-            disabled={step === 1}
-            style={{ opacity: step === 1 ? 0.45 : 1 }}
-          >
-            <ArrowLeft size={16} />
-            <span>Précédent</span>
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-cuivre btn-pill"
-            onClick={goNext}
-          >
-            <span>
-              {step === 4 ? "Accéder au tableau de bord" : "Suivant"}
-            </span>
-            <ArrowRight size={16} />
-          </button>
+          )}
         </div>
+
+        <div />
       </main>
     </div>
   );
