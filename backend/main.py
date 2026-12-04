@@ -2,9 +2,11 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from auth import router as auth_router
 from database import get_db
 
 app = FastAPI(title="Sillon API")
+app.include_router(auth_router)
 
 app.add_middleware(
     CORSMiddleware,
