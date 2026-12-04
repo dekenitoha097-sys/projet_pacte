@@ -1,9 +1,32 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from database import get_db
 
-app = FastAPI()
+app = FastAPI(title="Sillon API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/")
-def read_root():
-    return {"message": "API Pacte sillon opérationnelle"}
+def root():
+    return {"message": "API Sillon opérationnelle"}
 
-print("Hello")
+
+@app.get("/api/health")
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}
+
+
+@app.get("/api/cultures")
+def get_cultures(db: Session = Depends(get_db)):
+    rows = db.execute(text("SELECT * FROM culture_regle")).mappings().all()
+    return [dict(row) for row in rows]
