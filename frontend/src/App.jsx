@@ -5,6 +5,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Parcelles from "./pages/Parcelles";
+import Profile from "./pages/Profile";
+import Exploitations from "./pages/Exploitations";
 
 function PageTest({ titre }) {
   return (
@@ -38,9 +40,10 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/parcelles" element={<Parcelles />} />
+          <Route path="/exploitations" element={<Exploitations />} />
           <Route path="/meteo" element={<PageTest titre="Météo" />} />
           <Route path="/historique" element={<PageTest titre="Historique" />} />
-          <Route path="/profil" element={<PageTest titre="Profil" />} />
+          <Route path="/profil" element={<Profile />} />
         </Route>
       </Routes>
     </BrowserRouter>
