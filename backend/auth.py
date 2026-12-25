@@ -49,6 +49,23 @@ class LoginRequest(BaseModel):
     mot_de_passe: str = Field(min_length=1, max_length=128)
 
 
+class ProfileUpdateRequest(BaseModel):
+    nom_complet: str = Field(min_length=1, max_length=100)
+
+    @field_validator("nom_complet")
+    @classmethod
+    def normalize_profile_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Le nom complet ne peut pas être vide.")
+        return value
+
+
+class PasswordChangeRequest(BaseModel):
+    mot_de_passe_actuel: str = Field(min_length=1, max_length=128)
+    nouveau_mot_de_passe: str = Field(min_length=8, max_length=128)
+
+
 def _email(value: str) -> str:
     return value.strip().lower()
 
@@ -242,7 +259,7 @@ def get_current_user(
     user_id = _decode_access_token(authorization[7:])
     user = db.execute(
         text(
-            "SELECT id_utilisateur, nom_complet, email "
+            "SELECT id_utilisateur, nom_complet, email, date_inscription "
             "FROM utilisateur WHERE id_utilisateur = :user_id"
         ),
         {"user_id": user_id},
@@ -426,3 +443,43 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             "email": user["email"],
         },
     }
+
+
+@router.get("/me")
+def read_current_user(user: dict[str, object] = Depends(get_current_user)):
+    """Return the authenticated user's actual profile fields."""
+    return user
+
+
+@router.patch("/me")
+def update_current_user(
+    payload: ProfileUpdateRequest,
+    user: dict[str, object] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    db.execute(
+        text("UPDATE utilisateur SET nom_complet = :name WHERE id_utilisateur = :user_id"),
+        {"name": payload.nom_complet, "user_id": user["id_utilisateur"]},
+    )
+    db.commit()
+    return {**user, "nom_complet": payload.nom_complet}
+
+
+@router.put("/me/password")
+def update_current_password(
+    payload: PasswordChangeRequest,
+    user: dict[str, object] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    password_row = db.execute(
+        text("SELECT mot_de_passe_hash FROM utilisateur WHERE id_utilisateur = :user_id"),
+        {"user_id": user["id_utilisateur"]},
+    ).mappings().first()
+    if password_row is None or not _verify_password(payload.mot_de_passe_actuel, password_row["mot_de_passe_hash"]):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Le mot de passe actuel est incorrect.")
+    db.execute(
+        text("UPDATE utilisateur SET mot_de_passe_hash = :password_hash WHERE id_utilisateur = :user_id"),
+        {"password_hash": _hash_password(payload.nouveau_mot_de_passe), "user_id": user["id_utilisateur"]},
+    )
+    db.commit()
+    return {"message": "Mot de passe mis à jour."}
