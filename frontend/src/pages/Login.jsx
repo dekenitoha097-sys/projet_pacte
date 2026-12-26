@@ -1,20 +1,58 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import SillonLogo from "../components/SillonLogo";
-import { CURRENT_USER } from "../data/mockData";
 import "./Auth.css";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export default function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState(CURRENT_USER.email);
-  const [password, setPassword] = useState("sillon2026!!");
+  const location = useLocation();
+  const registrationMessage = location.state?.registrationMessage;
+  const [email, setEmail] = useState(location.state?.email || "");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    navigate("/dashboard");
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), mot_de_passe: password }),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const detail = result.detail;
+        throw new Error(
+          typeof detail === "string"
+            ? detail
+            : "Impossible de se connecter. Vérifiez les informations saisies.",
+        );
+      }
+
+      const storage = rememberMe ? window.localStorage : window.sessionStorage;
+      const otherStorage = rememberMe ? window.sessionStorage : window.localStorage;
+      otherStorage.removeItem("access_token");
+      storage.setItem("access_token", result.access_token);
+      navigate("/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(
+        requestError instanceof TypeError
+          ? "Impossible de joindre le serveur. Vérifiez que le backend est démarré."
+          : requestError.message,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -48,6 +86,24 @@ export default function Login() {
             Accédez au suivi hydrique de votre exploitation.
           </p>
 
+          {registrationMessage && (
+            <p
+              role="status"
+              style={{ color: "var(--espresso)", fontSize: "14px", marginBottom: "18px" }}
+            >
+              {registrationMessage}
+            </p>
+          )}
+
+          {error && (
+            <p
+              role="alert"
+              style={{ color: "#b42318", fontSize: "14px", marginBottom: "18px" }}
+            >
+              {error}
+            </p>
+          )}
+
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="input-group">
               <label htmlFor="email" className="input-label">
@@ -59,6 +115,7 @@ export default function Login() {
                 className="input-field"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
               />
             </div>
@@ -83,6 +140,7 @@ export default function Login() {
                   className="input-field"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
                   required
                 />
                 <button
@@ -105,9 +163,13 @@ export default function Login() {
               <span>Rester connecté sur cet appareil</span>
             </label>
 
-            <button type="submit" className="btn btn-cuivre btn-pill auth-submit">
-              <span>Se connecter</span>
-              <ArrowRight size={17} />
+            <button
+              type="submit"
+              className="btn btn-cuivre btn-pill auth-submit"
+              disabled={isSubmitting}
+            >
+              <span>{isSubmitting ? "Connexion…" : "Se connecter"}</span>
+              {!isSubmitting && <ArrowRight size={17} />}
             </button>
           </form>
         </div>

@@ -137,10 +137,11 @@
   background-color: #7d674f;
 }
 
-.hero-map-svg {
+.hero-map-image {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
 }
 
 .floating-moisture {

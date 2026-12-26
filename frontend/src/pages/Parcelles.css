@@ -328,3 +328,324 @@
     grid-template-columns: 1fr;
   }
 }
+.parcelles-page-heading,
+.parcelles-heading-actions,
+.parcel-create-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.parcelles-page-heading {
+  margin-bottom: 24px;
+}
+
+.parcelles-page-heading h1,
+.farm-management-page h1 {
+  color: var(--espresso);
+  font-size: 28px;
+}
+
+.parcelles-page-heading p,
+.farm-management-page p {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.parcelles-active-farm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--petrole);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.parcelles-heading-actions {
+  flex-wrap: wrap;
+}
+
+.parcelles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.db-parcel-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.db-parcel-card-accent {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--cuivre);
+}
+
+.db-parcel-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.db-parcel-title-row h2 {
+  color: var(--espresso);
+  font-size: 21px;
+}
+
+.db-parcel-status {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  color: var(--espresso);
+  background: var(--surface-warm);
+  font-size: 11px;
+}
+
+.db-parcel-coordinates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 18px !important;
+  color: var(--espresso) !important;
+  font-family: var(--font-mono);
+  font-size: 12px !important;
+}
+
+.db-parcel-details {
+  display: grid;
+}
+
+.db-parcel-details > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.db-parcel-details > div:last-child {
+  border-bottom: 0;
+}
+
+.db-parcel-details span {
+  color: var(--text-muted);
+}
+
+.db-parcel-details strong {
+  color: var(--espresso);
+  text-align: right;
+}
+
+.db-parcel-edit-button {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.parcelles-empty-state {
+  color: var(--text-muted);
+}
+
+.parcelles-error,
+.farm-form-error {
+  color: #b42318 !important;
+}
+
+.parcel-create-overlay {
+  z-index: 1100;
+  overflow-y: auto;
+}
+
+.parcel-create-modal {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.parcel-create-heading {
+  margin-bottom: 18px;
+}
+
+.parcel-create-heading h2 {
+  color: var(--espresso);
+}
+
+.parcel-create-heading p {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.parcel-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.parcel-create-form .parcel-map-field,
+.parcel-create-actions {
+  grid-column: 1 / -1;
+}
+
+.parcel-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 6px;
+}
+
+.farm-management-page {
+  display: grid;
+  gap: 24px;
+}
+
+.management-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.farm-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(210px, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+}
+
+.farm-create-form h2,
+.farm-list-section h2 {
+  color: var(--espresso);
+  font-size: 17px;
+}
+
+.farm-create-form > div p {
+  font-size: 12px;
+}
+
+.farm-form-error {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+  font-size: 13px;
+}
+
+.farm-list-section {
+  display: grid;
+  gap: 12px;
+}
+
+.farm-list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.farm-list-card {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.farm-list-card.active {
+  border-color: var(--cuivre);
+}
+
+.farm-list-card h3 {
+  color: var(--espresso);
+  font-size: 17px;
+}
+
+.farm-list-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.farm-list-card .btn {
+  margin-top: 7px;
+}
+
+.farm-list-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.farm-card-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--petrole);
+  background: var(--petrole-light);
+}
+
+.farm-active-label {
+  color: var(--cuivre);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1050px) {
+  .parcelles-grid,
+  .farm-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .farm-create-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .farm-create-form > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .parcelles-page-heading,
+  .management-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .parcelles-heading-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .parcelles-grid,
+  .farm-list-grid,
+  .farm-create-form,
+  .parcel-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .parcel-create-form .parcel-map-field,
+  .parcel-create-actions,
+  .farm-form-error,
+  .farm-create-form > button {
+    grid-column: auto;
+  }
+
+  .parcel-create-modal {
+    padding: 16px;
+  }
+
+  .parcel-create-actions {
+    flex-direction: column-reverse;
+  }
+
+  .parcel-create-actions .btn {
+    width: 100%;
+  }
+}

@@ -1,16 +1,24 @@
 # Node / React (Vite)
 node_modules/
 dist/
+dist-ssr/
 build/
+*.local
 *.log
+.vite/
 
 # Python / FastAPI
 __pycache__/
 *.py[cod]
+*$py.class
 venv/
 .venv/
 env/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.db
+*.sqlite3
 
 # Variables d'environnement (Sécurité)
 .env
