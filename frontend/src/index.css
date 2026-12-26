@@ -358,17 +358,6 @@ select {
   background-color: var(--espresso-soft);
 }
 
-.sidebar-link.active::before {
-  content: "";
-  position: absolute;
-  left: -14px;
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background-color: var(--cuivre);
-}
-
 .app-main {
   flex: 1;
   display: flex;
@@ -533,6 +522,42 @@ select {
 .icon-btn:hover {
   background-color: var(--surface-warm);
 }
+
+.notification-wrapper { position: relative; }
+.notification-trigger { position: relative; }
+.notification-count { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 2px solid var(--surface); border-radius: 999px; color: #fff; background: #ad6542; font-size: 10px; font-weight: 700; line-height: 1; }
+.notification-popover { position: absolute; z-index: 1200; top: calc(100% + 12px); right: 0; width: min(390px, calc(100vw - 24px)); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-float); }
+.notification-popover > header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.notification-popover > header > div { display: grid; gap: 2px; }
+.notification-popover > header strong { color: var(--espresso); font-size: 16px; }
+.notification-popover > header span { color: var(--text-muted); font-size: 12px; }
+.notification-close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; color: var(--text-muted); background: transparent; cursor: pointer; }
+.notification-close:hover { color: var(--espresso); background: var(--surface-warm); }
+.notification-list { max-height: min(440px, 58vh); overflow-y: auto; }
+.notification-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; border: 0; border-bottom: 1px solid var(--border); color: var(--espresso); background: var(--surface); text-align: left; cursor: pointer; }
+.notification-item:hover { background: var(--surface-warm); }
+.notification-item.unread { background: #fffaf5; }
+.notification-dot { flex: 0 0 auto; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: #ad6542; }
+.notification-dot.heat { background: #bd5939; }
+.notification-item-content { display: grid; gap: 4px; min-width: 0; }
+.notification-item-content strong { font-size: 13px; }
+.notification-item-content > span { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+.notification-item-content small { color: #948b83; font-size: 11px; }
+.notification-empty { margin: 0; padding: 22px 16px; color: var(--text-muted); font-size: 13px; }
+.notification-history-link { width: 100%; padding: 12px; border: 0; color: #9d5638; background: var(--surface); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.notification-history-link:hover { background: var(--surface-warm); }
+.notification-detail-modal { max-height: min(88vh, 760px); overflow-y: auto; }
+.notification-detail-badge { display: inline-block; margin-right: 9px; border-radius: 999px; padding: 5px 10px; color: #fff; background: #ad6542; font-size: 12px; font-weight: 650; }
+.notification-detail-badge.heat { background: #ad6542; }
+.notification-detail-badge.dry { background: #426778; }
+.notification-detail-parcel { color: var(--text-muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.notification-detail-modal h2 { margin: 16px 42px 10px 0; color: var(--espresso); font-size: clamp(24px, 4vw, 32px); line-height: 1.15; }
+.notification-detail-modal > p { color: var(--text-muted); line-height: 1.55; }
+.notification-detail-modal hr { margin: 20px 0; border: 0; border-top: 1px solid var(--border); }
+.notification-detail-modal h3 { margin: 0 0 10px; font-size: 18px; }
+.notification-detail-modal ul { display: grid; gap: 10px; margin: 0 0 22px; padding-left: 22px; }
+.notification-detail-modal li::marker { color: var(--cuivre); }
+.notification-detail-ok { display: block; margin-left: auto; }
 
 .notif-dot {
   position: absolute;

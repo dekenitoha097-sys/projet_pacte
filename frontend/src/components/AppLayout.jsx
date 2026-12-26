@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Home, Sprout, CloudSun, History, Bell, ChevronDown, User, LogOut, Menu, X, Building2 } from "lucide-react";
+import { Home, Sprout, CloudSun, History, Bell, ChevronDown, User, LogOut, Menu, X, Building2, AlertTriangle } from "lucide-react";
 import { CircleMarker, MapContainer, Polygon, TileLayer, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import SillonLogo from "./SillonLogo";
@@ -8,8 +8,9 @@ import SillonLogo from "./SillonLogo";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Tableau de bord", icon: Home },
-  { to: "/parcelles", label: "Parcelles", icon: Sprout },
   { to: "/exploitations", label: "Exploitations", icon: Building2 },
+  { to: "/parcelles", label: "Parcelles", icon: Sprout },
+  { to: "/alertes", label: "Alertes", icon: AlertTriangle },
   { to: "/meteo", label: "Météo", icon: CloudSun },
   { to: "/historique", label: "Historique", icon: History },
 ];
@@ -143,6 +144,11 @@ export default function AppLayout() {
   const [error, setError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [farmMenuOpen, setFarmMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsFarmId, setNotificationsFarmId] = useState(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationDetail, setNotificationDetail] = useState(null);
+  const [, setReadVersion] = useState(0);
   const [activeFarmId, setActiveFarmId] = useState(() => {
     const saved = window.localStorage.getItem("active_exploitation_id");
     return saved ? Number(saved) : null;
@@ -182,6 +188,15 @@ export default function AppLayout() {
     return () => { active = false; };
   }, [loadAccount, navigate]);
 
+  useEffect(() => {
+    if (!activeFarmId || loading || !farmState?.has_parcels) return undefined;
+    let active = true;
+    api(`/api/notifications?exploitation_id=${activeFarmId}`)
+      .then((result) => { if (active) { setNotifications(result.notifications || []); setNotificationsFarmId(activeFarmId); } })
+      .catch(() => { if (active) { setNotifications([]); setNotificationsFarmId(activeFarmId); } });
+    return () => { active = false; };
+  }, [activeFarmId, farmState?.has_parcels, loading]);
+
   const logout = () => {
     window.localStorage.removeItem("access_token");
     window.sessionStorage.removeItem("access_token");
@@ -194,6 +209,18 @@ export default function AppLayout() {
     setFarmMenuOpen(false);
   };
   const activeFarm = farmState?.exploitations?.find((farm) => Number(farm.id_exploitation) === activeFarmId);
+  const readNotificationIds = (() => {
+    try { return JSON.parse(window.localStorage.getItem(`read_notifications_${activeFarmId}`) || "[]"); }
+    catch { return []; }
+  })();
+  const unreadCount = notificationsFarmId === activeFarmId ? notifications.filter((item) => !readNotificationIds.includes(item.id)).length : 0;
+  const openNotification = (notification) => {
+    const next = [...new Set([...readNotificationIds, notification.id])];
+    window.localStorage.setItem(`read_notifications_${activeFarmId}`, JSON.stringify(next));
+    setReadVersion((version) => version + 1);
+    setNotificationDetail(notification);
+    setNotificationsOpen(false);
+  };
 
   if (!getToken()) return null;
   if (loading) return <main className="account-loading">Chargement de votre espace…</main>;
@@ -214,12 +241,16 @@ export default function AppLayout() {
           <div className="topbar-right">
             <button type="button" className="user-pill" onClick={() => navigate("/profil")}><span className="user-avatar"><User size={15} /></span><span>{user?.nom_complet || "Mon profil"}</span></button>
             <button type="button" className="icon-btn" aria-label="Déconnexion" title="Déconnexion" onClick={logout}><LogOut size={18} /></button>
-            <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => navigate("/historique")}><Bell size={19} /></button>
+            <div className="notification-wrapper">
+              <button type="button" className="icon-btn notification-trigger" aria-label={`Notifications${unreadCount ? `, ${unreadCount} non lue(s)` : ""}`} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} />{unreadCount > 0 && <span className="notification-count">{unreadCount > 9 ? "9+" : unreadCount}</span>}</button>
+              {notificationsOpen && <section className="notification-popover" aria-label="Notifications"><header><div><strong>Notifications</strong><span>{unreadCount} non lue{unreadCount === 1 ? "" : "s"}</span></div><button type="button" className="notification-close" aria-label="Fermer les notifications" onClick={() => setNotificationsOpen(false)}><X size={17} /></button></header>{notificationsFarmId !== activeFarmId ? <p className="notification-empty">Chargement des notifications…</p> : notifications.length === 0 ? <p className="notification-empty">Aucune alerte enregistrée pour cette exploitation.</p> : <div className="notification-list">{notifications.map((item) => <button type="button" className={`notification-item ${readNotificationIds.includes(item.id) ? "read" : "unread"}`} key={item.id} onClick={() => openNotification(item)}><span className={`notification-dot ${item.type === "CANICULE" ? "heat" : "dry"}`} /><span className="notification-item-content"><strong>{item.titre} · {item.nom_parcelle}</strong><span>{item.message}</span><small>{new Date(item.date).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{item.active ? " · Active" : " · Terminée"}</small></span></button>)}</div>}<button type="button" className="notification-history-link" onClick={() => { setNotificationsOpen(false); navigate("/historique"); }}>Voir l’historique</button></section>}
+            </div>
           </div>
         </header>
         <main className="page-content">
           {error ? <section className="card"><p role="alert">{error}</p><button className="btn btn-outline" onClick={() => window.location.reload()}>Réessayer</button></section> : !farmState?.has_parcels ? <InitialFarmForm cultures={cultures} onCreated={async () => { setLoading(true); try { await loadAccount(); } finally { setLoading(false); } }} /> : <Outlet context={{ user, farmState, activeFarmId, activeFarm, selectFarm, refreshFarms: loadAccount, cultures }} />}
         </main>
+        {notificationDetail && <div className="modal-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setNotificationDetail(null); }}><section className="modal-card notification-detail-modal" role="dialog" aria-modal="true" aria-labelledby="notification-detail-title"><button type="button" className="modal-close" aria-label="Fermer" onClick={() => setNotificationDetail(null)}><X size={20} /></button><span className={`notification-detail-badge ${notificationDetail.type === "CANICULE" ? "heat" : "dry"}`}>{notificationDetail.titre}</span><span className="notification-detail-parcel">{notificationDetail.nom_parcelle}</span><h2 id="notification-detail-title">{notificationDetail.type === "CANICULE" ? "Comprendre et prévenir le stress thermique" : "Réagir au stress hydrique"}</h2><p>{notificationDetail.message}</p><hr /><h3>Conseils et recommandations</h3><ul>{notificationDetail.type === "CANICULE" ? <><li>Évitez les arrosages en plein soleil, entre 11 h et 17 h.</li><li>Privilégiez un apport d’eau tôt le matin ou en soirée.</li><li>Surveillez l’humidité du sol au cours des prochaines 48 heures.</li></> : <><li>Vérifiez l’humidité du sol sur la parcelle avant toute intervention.</li><li>Consultez la recommandation d’irrigation adaptée à cette culture.</li><li>Après l’arrosage, enregistrez l’intervention pour garder une trace.</li></>}</ul><button type="button" className="btn btn-cuivre notification-detail-ok" onClick={() => setNotificationDetail(null)}>Bien compris</button></section></div>}
       </div>
     </div>
   );

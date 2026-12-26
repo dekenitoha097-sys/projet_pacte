@@ -123,6 +123,14 @@
   font-size: 13px;
 }
 
+.dashboard-alert-content { min-width: 0; flex: 1; }
+.dashboard-alert-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin-top: 10px; }
+.dashboard-alert-item { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #e8c18d; border-radius: 10px; color: #704621; background: #fffdf8; text-align: left; cursor: pointer; }
+.dashboard-alert-item:hover { background: #fff3dc; }
+.dashboard-alert-item > span { font-size: 13px; font-weight: 700; }
+.dashboard-alert-item small { color: #80551b; line-height: 1.4; }
+.dashboard-alert-item b { justify-self: end; color: #9d5638; font-size: 12px; }
+
 .dashboard-alert-active {
   border-color: #e8c18d;
   color: #80551b;
@@ -153,7 +161,6 @@
   color: var(--espresso);
   background: transparent;
   text-align: left;
-  cursor: pointer;
 }
 
 .dashboard-parcel-row:last-child {
@@ -165,6 +172,9 @@
   background: var(--surface-warm);
 }
 
+.dashboard-parcel-select { min-width: 0; padding: 3px 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.dashboard-parcel-select:hover .dashboard-parcel-name { color: #9d5638; }
+
 .dashboard-parcel-name {
   font-size: 13px;
   font-weight: 600;
@@ -172,11 +182,16 @@
 
 .dashboard-parcel-badge {
   justify-self: start;
+  border: 0;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 11px;
   white-space: nowrap;
+  font-family: inherit;
+  cursor: pointer;
 }
+
+.dashboard-parcel-badge:hover { filter: brightness(.94); box-shadow: 0 0 0 2px #0000000d; }
 
 .dashboard-parcel-badge.alert {
   color: #fff;
@@ -187,6 +202,8 @@
   color: var(--espresso);
   background: var(--badge-normal);
 }
+
+.dashboard-parcel-badge.unknown { color: #4d5a60; background: #e8ecee; }
 
 .dashboard-parcel-moisture {
   color: var(--text-muted);
@@ -207,6 +224,36 @@
 .live-alert-banner p {
   margin: 4px 0 0;
   font-size: 13px;
+}
+
+.dashboard-alert-modal { max-height: min(88vh, 760px); overflow-y: auto; }
+.dashboard-alert-modal h2 { margin: 14px 42px 10px 0; color: var(--espresso); font-size: clamp(24px, 4vw, 32px); line-height: 1.15; }
+.dashboard-alert-modal > p { color: var(--text-muted); line-height: 1.55; }
+.dashboard-alert-modal hr { margin: 20px 0; border: 0; border-top: 1px solid var(--border); }
+.dashboard-alert-modal h3 { margin: 0 0 10px; font-size: 18px; }
+.dashboard-alert-modal ul { display: grid; gap: 10px; margin: 0 0 22px; padding-left: 22px; }
+.dashboard-alert-modal li::marker { color: var(--cuivre); }
+
+.recommendation-actions { display: grid; gap: 8px; margin-top: 16px; }
+.recommendation-actions .btn { justify-self: start; }
+.watering-success { margin: 0; color: #426778; font-size: 13px; line-height: 1.4; }
+.watering-modal { width: min(100%, 540px); padding: 23px; }
+.watering-modal-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.watering-modal-heading h2 { margin: 0; color: var(--espresso); font-size: 23px; }
+.watering-modal-heading p { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
+.watering-modal-intro { margin: 18px 0 10px; color: var(--text-muted); line-height: 1.5; }
+.watering-suggested { padding: 10px 12px; border-radius: 9px; color: #426778; background: #edf3f5; font-size: 13px; }
+.watering-recommendation-summary { display: grid; gap: 5px; margin: 14px 0; padding: 14px; border: 1px solid #d8e3e6; border-radius: 11px; color: #365b6d; background: #f1f6f7; }
+.watering-recommendation-summary strong { font-size: 28px; }
+.watering-recommendation-summary span, .watering-conditions-summary { color: var(--text-muted); font-size: 13px; }
+.watering-conditions-summary { line-height: 1.5; }
+.watering-volume-preview { margin: 7px 0 0; color: var(--text-muted); font-size: 13px; }
+.watering-error { color: #a43e2d; font-size: 13px; }
+.watering-modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+@media (max-width: 520px) {
+  .watering-modal { padding: 18px; }
+  .watering-modal-actions { flex-direction: column-reverse; }
+  .watering-modal-actions .btn { width: 100%; justify-content: center; }
 }
 
 .humidity-chart-card {
